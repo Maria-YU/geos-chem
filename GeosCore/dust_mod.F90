@@ -1627,11 +1627,6 @@ CONTAINS
     !tdf V9 4/1/2K9 Applying Song et al.(2007) reduced value
     REAL(fp), PARAMETER :: GAMMA_H2SO4 = 1.d0
 
-    !  Need this for dust
-    !REAL(fp), PARAMETER :: GAMMA_HNO3 = 0.1d0 ! (Song & Carmichael, 2001)
-    ! 200 times smaller 8/28/2K9
-    REAL(fp), PARAMETER :: GAMMA_HNO3 = 5.0d-4
-
     REAL(fp), PARAMETER :: DG = 0.2d0 ! gas phase diffusion coeff. [cm2/s]
     REAL(fp), PARAMETER :: v = 3.0d4  ! cm/s
 !
@@ -1865,28 +1860,25 @@ CONTAINS
        ! HNO3 uptake onto particles
        !----------------------------------
 
-       !tdf 2/11/2K9
-       !tdf Following uptake coefficients of Liu et al.(2007)
-       IF (IRH >= 80 ) THEN
-          GAMN = GAMMA_HNO3 * 2.1e+0_fp
-       ELSE IF (IRH >= 70 ) THEN
-          GAMN = GAMMA_HNO3 * (1.3e+0_fp  + 0.7e+0_fp   * &
-                 (IRH - 70.e+0_fp)/ 10.e+0_fp)
-       ELSE IF (IRH >= 60 ) THEN
-          GAMN = GAMMA_HNO3 * (1.0e+0_fp  + 0.3e+0_fp   * &
-                 (IRH - 60.e+0_fp)/  10.e+0_fp)
-       ELSE IF (IRH >= 50 ) THEN
-          GAMN = GAMMA_HNO3 * (0.7e+0_fp  + 0.3e+0_fp   * &
-                 (IRH - 50.e+0_fp)/ 10.e+0_fp)
-       ELSE IF (IRH >= 30 ) THEN
-          GAMN = GAMMA_HNO3 * (0.19e+0_fp + 0.255e+0_fp * &
-                 (IRH - 30.e+0_fp)/ 10.e+0_fp)
-       ELSE IF (IRH >= 10 ) THEN
-          GAMN = GAMMA_HNO3 * (0.03e+0_fp + 0.08e+0_fp  * &
-                 (IRH - 10.e+0_fp)/ 10.e+0_fp)
+       ! RH-dependent HNO3 uptake from the Zhai LDSTUP patch (Liu et al., 2008).
+       IF (IRH >= 80) THEN
+          GAMN = 0.21e0_fp
+       ELSE IF (IRH >= 70) THEN
+          GAMN = 0.13e0_fp
+       ELSE IF (IRH >= 60) THEN
+          GAMN = 0.1e0_fp
+       ELSE IF (IRH >= 50) THEN
+          GAMN = 0.7e-1_fp
+       ELSE IF (IRH >= 40) THEN
+          GAMN = 0.6e-1_fp
+       ELSE IF (IRH >= 30) THEN
+          GAMN = 1.9e-2_fp
+       ELSE IF (IRH >= 20) THEN
+          GAMN = 1.4e-2_fp
+       ELSE IF (IRH >= 10) THEN
+          GAMN = 3.2e-3_fp
        ELSE
-          ! 0.0 below 10%
-          GAMN = GAMMA_HNO3*0.0e+0_fp
+          GAMN = 0.0e+0_fp
        ENDIF
 
        ! Check for sufficient alkalinity      tdf 3/28/2K8
